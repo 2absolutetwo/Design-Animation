@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Download } from "lucide-react";
+import { useState, useRef } from "react";
+import { Download, Play, Square } from "lucide-react";
 import { AudioFile } from "@/hooks/useAudioAnalysis";
 
 interface DownloadPanelProps {
@@ -10,11 +10,13 @@ function FolderCard({
   file,
   index,
   isDone,
+  isActive,
   onDownload,
 }: {
   file: AudioFile;
   index: number;
   isDone: boolean;
+  isActive: boolean;
   onDownload: (f: AudioFile) => void;
 }) {
   const [hovered, setHovered] = useState(false);
@@ -31,7 +33,12 @@ function FolderCard({
     text: "#991b1b", accent: "#dc2626", num: "#7f1d1d",
     glow: "rgba(239,68,68,0.35)", shadow: "rgba(239,68,68,0.20)",
   };
-  const c = isDone ? R : G;
+  const A = {
+    back: "#bfdbfe", front: "#dbeafe", border: "#3b82f6",
+    text: "#1e3a8a", accent: "#2563eb", num: "#1e40af",
+    glow: "rgba(59,130,246,0.40)", shadow: "rgba(59,130,246,0.25)",
+  };
+  const c = isActive ? A : isDone ? R : G;
 
   return (
     <button
@@ -48,11 +55,11 @@ function FolderCard({
         style={{
           position: "relative", width: "100%",
           transition: "transform 0.28s cubic-bezier(0.34,1.56,0.64,1), filter 0.28s ease",
-          transform: hovered
+          transform: (hovered || isActive)
             ? "rotateX(8deg) rotateY(-7deg) translateY(-6px) scale(1.05)"
             : "rotateX(0deg) rotateY(0deg) translateY(0) scale(1)",
           transformStyle: "preserve-3d",
-          filter: hovered ? `drop-shadow(0 10px 18px ${c.shadow})` : `drop-shadow(0 3px 8px ${c.shadow})`,
+          filter: (hovered || isActive) ? `drop-shadow(0 10px 18px ${c.shadow})` : `drop-shadow(0 3px 8px ${c.shadow})`,
         }}
       >
         <svg viewBox="0 0 110 95" width="100%" style={{ display: "block" }} xmlns="http://www.w3.org/2000/svg">
@@ -89,7 +96,7 @@ function FolderCard({
             display: "flex", alignItems: "center", gap: "2px",
           }}>
             <Download style={{ width: "8px", height: "8px" }} />
-            {isDone ? "Done" : "DL"}
+            {isDone ? "Done" : isActive ? "..." : "DL"}
           </span>
         </div>
       </div>
@@ -100,6 +107,9 @@ function FolderCard({
 export default function DownloadPanel({ files }: DownloadPanelProps) {
   const trimmedFiles = files.filter((f) => f.isTrimmed && f.trimmedBlob);
   const [downloaded, setDownloaded] = useState<Record<string, boolean>>({});
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [isAutoRunning, setIsAutoRunning] = useState(false);
+  const stopRef = useRef(false);
 
   if (trimmedFiles.length === 0) return null;
 
@@ -121,6 +131,37 @@ export default function DownloadPanel({ files }: DownloadPanelProps) {
     setDownloaded((prev) => ({ ...prev, [file.id]: true }));
   };
 
+  const startAutoDownload = () => {
+    if (isAutoRunning) {
+      stopRef.current = true;
+      setIsAutoRunning(false);
+      setActiveIndex(null);
+      return;
+    }
+
+    stopRef.current = false;
+    setIsAutoRunning(true);
+
+    const notDone = trimmedFiles.filter((f) => !downloaded[f.id]);
+    let i = 0;
+
+    const clickNext = () => {
+      if (stopRef.current || i >= notDone.length) {
+        setIsAutoRunning(false);
+        setActiveIndex(null);
+        return;
+      }
+      const file = notDone[i];
+      const globalIndex = trimmedFiles.indexOf(file);
+      setActiveIndex(globalIndex);
+      handleDownload(file);
+      i++;
+      setTimeout(clickNext, 2000);
+    };
+
+    clickNext();
+  };
+
   return (
     <div className="rounded-xl overflow-hidden transition-all duration-300" style={{
       background: "white",
@@ -129,12 +170,37 @@ export default function DownloadPanel({ files }: DownloadPanelProps) {
     }}>
       <div className="flex items-center justify-between px-5 py-2.5"
         style={{ background: "hsl(220,15%,97%)", borderBottom: "1px solid hsl(220,15%,90%)" }}>
-        <span className="text-xs font-semibold" style={{ color: "hsl(220,15%,40%)" }}>
-          total : {trimmedFiles.length}
-        </span>
+
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold" style={{ color: "hsl(220,15%,40%)" }}>
+            total : {trimmedFiles.length}
+          </span>
+          <button
+            onClick={startAutoDownload}
+            title={isAutoRunning ? "Stop Auto Download" : "Auto Download All"}
+            style={{
+              display: "flex", alignItems: "center", gap: "4px",
+              padding: "3px 8px", borderRadius: "6px", border: "none", cursor: "pointer",
+              fontSize: "10px", fontWeight: "700",
+              background: isAutoRunning ? "hsl(0,72%,51%)" : "hsl(142,70%,40%)",
+              color: "white",
+              boxShadow: isAutoRunning
+                ? "0 2px 8px rgba(239,68,68,0.35)"
+                : "0 2px 8px rgba(34,197,94,0.35)",
+              transition: "all 0.2s ease",
+            }}
+          >
+            {isAutoRunning
+              ? <><Square style={{ width: "9px", height: "9px" }} /> Stop</>
+              : <><Play style={{ width: "9px", height: "9px" }} /> Auto DL</>
+            }
+          </button>
+        </div>
+
         <span className="text-sm font-bold tracking-wide" style={{ color: "hsl(220,20%,22%)" }}>
           Trimmed Files
         </span>
+
         {someDownloaded ? (
           <div className="text-right text-[11px] font-medium leading-tight" style={{ color: "hsl(220,15%,45%)" }}>
             <div>Downloaded &nbsp;<span style={{ color: "hsl(0,72%,51%)" }}>: {downloadedCount}</span></div>
@@ -142,12 +208,15 @@ export default function DownloadPanel({ files }: DownloadPanelProps) {
           </div>
         ) : <div className="w-28" />}
       </div>
+
       <div className="p-3" style={{ background: "hsl(220,20%,98%)" }}>
         <div className="grid gap-1.5" style={{ gridTemplateColumns: "repeat(10, minmax(0, 1fr))" }}>
           {trimmedFiles.map((file, index) => (
             <FolderCard
               key={file.id} file={file} index={index}
-              isDone={!!downloaded[file.id]} onDownload={handleDownload}
+              isDone={!!downloaded[file.id]}
+              isActive={activeIndex === index}
+              onDownload={handleDownload}
             />
           ))}
         </div>
