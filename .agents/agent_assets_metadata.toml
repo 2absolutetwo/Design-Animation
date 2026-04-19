@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "FygyT75kz45ZEAQn503lU"
+uri = "file://artifacts/voice-trimmer/BACKUP_FULL_SOURCE.md"
+type = "text"
+title = "Voice Silence Trimmer — Full Source Backup"
