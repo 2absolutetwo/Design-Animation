@@ -1,0 +1,156 @@
+import { useState } from "react";
+import { Download } from "lucide-react";
+import { AudioFile } from "@/hooks/useAudioAnalysis";
+
+interface DownloadPanelProps {
+  files: AudioFile[];
+}
+
+function FolderCard({
+  file,
+  index,
+  isDone,
+  onDownload,
+}: {
+  file: AudioFile;
+  index: number;
+  isDone: boolean;
+  onDownload: (f: AudioFile) => void;
+}) {
+  const [hovered, setHovered] = useState(false);
+  const num = String(index + 1).padStart(3, "0");
+  const shortName = file.name.length > 12 ? file.name.slice(0, 10) + "…" : file.name;
+
+  const G = {
+    back: "#bbf7d0", front: "#dcfce7", border: "#22c55e",
+    text: "#15803d", accent: "#16a34a", num: "#166534",
+    glow: "rgba(34,197,94,0.40)", shadow: "rgba(34,197,94,0.25)",
+  };
+  const R = {
+    back: "#fecaca", front: "#fee2e2", border: "#ef4444",
+    text: "#991b1b", accent: "#dc2626", num: "#7f1d1d",
+    glow: "rgba(239,68,68,0.35)", shadow: "rgba(239,68,68,0.20)",
+  };
+  const c = isDone ? R : G;
+
+  return (
+    <button
+      onClick={() => onDownload(file)}
+      title={`Download: ${file.name}`}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        background: "transparent", border: "none", padding: 0,
+        width: "100%", cursor: "pointer", perspective: "800px", display: "block",
+      }}
+    >
+      <div
+        style={{
+          position: "relative", width: "100%",
+          transition: "transform 0.28s cubic-bezier(0.34,1.56,0.64,1), filter 0.28s ease",
+          transform: hovered
+            ? "rotateX(8deg) rotateY(-7deg) translateY(-6px) scale(1.05)"
+            : "rotateX(0deg) rotateY(0deg) translateY(0) scale(1)",
+          transformStyle: "preserve-3d",
+          filter: hovered ? `drop-shadow(0 10px 18px ${c.shadow})` : `drop-shadow(0 3px 8px ${c.shadow})`,
+        }}
+      >
+        <svg viewBox="0 0 110 95" width="100%" style={{ display: "block" }} xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M6,26 Q6,20 12,20 L42,20 Q45,20 47,16 L51,10 Q53,6 57,6 L98,6 Q104,6 104,12 L104,84 Q104,90 98,90 L12,90 Q6,90 6,84 Z"
+            fill={c.back} stroke={c.border} strokeWidth="2.5" strokeLinejoin="round"
+          />
+          <rect x="6" y="34" width="98" height="56" rx="9" ry="9"
+            fill={c.front} stroke={c.border} strokeWidth="2" />
+          <rect x="6" y="34" width="98" height="22" rx="9" ry="9" fill="rgba(255,255,255,0.30)" />
+        </svg>
+        <div style={{
+          position: "absolute", top: "4%", left: "14%",
+          fontSize: "clamp(8px, 1.4vw, 11px)", fontWeight: "800", fontFamily: "monospace",
+          color: c.num, letterSpacing: "0.5px",
+          textShadow: "0 1px 0 rgba(255,255,255,0.6)", pointerEvents: "none",
+        }}>
+          {num}
+        </div>
+        <div style={{
+          position: "absolute", bottom: "6%", left: 0, right: 0,
+          display: "flex", flexDirection: "column", alignItems: "center",
+          gap: "4px", pointerEvents: "none", padding: "0 6px",
+        }}>
+          <span style={{
+            fontSize: "clamp(8px, 1.3vw, 10px)", fontWeight: "600", color: c.text,
+            textAlign: "center", lineHeight: 1.2, wordBreak: "break-all",
+          }}>
+            {shortName}
+          </span>
+          <span style={{
+            fontSize: "clamp(8px, 1.3vw, 10px)", fontWeight: "800", color: c.accent,
+            display: "flex", alignItems: "center", gap: "3px",
+          }}>
+            <Download style={{ width: "10px", height: "10px" }} />
+            {isDone ? "Downloaded" : "Download"}
+          </span>
+        </div>
+      </div>
+    </button>
+  );
+}
+
+export default function DownloadPanel({ files }: DownloadPanelProps) {
+  const trimmedFiles = files.filter((f) => f.isTrimmed && f.trimmedBlob);
+  const [downloaded, setDownloaded] = useState<Record<string, boolean>>({});
+
+  if (trimmedFiles.length === 0) return null;
+
+  const downloadedCount = Object.values(downloaded).filter(Boolean).length;
+  const notDownloadedCount = trimmedFiles.length - downloadedCount;
+  const someDownloaded = downloadedCount > 0;
+
+  const handleDownload = (file: AudioFile) => {
+    if (!file.trimmedBlob) return;
+    const url = URL.createObjectURL(file.trimmedBlob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name.replace(/\.[^.]+$/, "") + "_trimmed.wav";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setDownloaded((prev) => ({ ...prev, [file.id]: true }));
+  };
+
+  return (
+    <div className="rounded-xl overflow-hidden transition-all duration-300" style={{
+      background: "white",
+      border: someDownloaded ? "2px solid hsl(0,72%,60%)" : "2px solid hsl(142,70%,50%)",
+      boxShadow: someDownloaded ? "0 2px 20px rgba(239,68,68,0.12)" : "0 2px 20px rgba(34,197,94,0.12)",
+    }}>
+      <div className="flex items-center justify-between px-5 py-2.5"
+        style={{ background: "hsl(220,15%,97%)", borderBottom: "1px solid hsl(220,15%,90%)" }}>
+        <span className="text-xs font-semibold" style={{ color: "hsl(220,15%,40%)" }}>
+          total : {trimmedFiles.length}
+        </span>
+        <span className="text-sm font-bold tracking-wide" style={{ color: "hsl(220,20%,22%)" }}>
+          Trimmed Files
+        </span>
+        {someDownloaded ? (
+          <div className="text-right text-[11px] font-medium leading-tight" style={{ color: "hsl(220,15%,45%)" }}>
+            <div>Downloaded &nbsp;<span style={{ color: "hsl(0,72%,51%)" }}>: {downloadedCount}</span></div>
+            <div>Not Downloaded &nbsp;<span style={{ color: "hsl(142,70%,40%)" }}>: {notDownloadedCount}</span></div>
+          </div>
+        ) : <div className="w-28" />}
+      </div>
+      <div className="p-5" style={{ background: "hsl(220,20%,98%)" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "14px" }}>
+          {trimmedFiles.map((file, index) => (
+            <FolderCard
+              key={file.id} file={file} index={index}
+              isDone={!!downloaded[file.id]} onDownload={handleDownload}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
