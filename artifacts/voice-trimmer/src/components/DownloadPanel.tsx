@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Download, Play, Square } from "lucide-react";
+import { Download, Play, Square, RotateCcw } from "lucide-react";
 import { AudioFile } from "@/hooks/useAudioAnalysis";
 
 interface DownloadPanelProps {
@@ -162,6 +162,13 @@ export default function DownloadPanel({ files }: DownloadPanelProps) {
     clickNext();
   };
 
+  const resetAll = () => {
+    stopRef.current = true;
+    setIsAutoRunning(false);
+    setActiveIndex(null);
+    setDownloaded({});
+  };
+
   return (
     <div className="rounded-xl overflow-hidden transition-all duration-300" style={{
       background: "white",
@@ -194,6 +201,21 @@ export default function DownloadPanel({ files }: DownloadPanelProps) {
               ? <><Square style={{ width: "9px", height: "9px" }} /> Stop</>
               : <><Play style={{ width: "9px", height: "9px" }} /> Auto DL</>
             }
+          </button>
+          <button
+            onClick={resetAll}
+            title="Reset — all folders back to green"
+            style={{
+              display: "flex", alignItems: "center", gap: "4px",
+              padding: "3px 8px", borderRadius: "6px", border: "none", cursor: "pointer",
+              fontSize: "10px", fontWeight: "700",
+              background: "hsl(220,15%,55%)",
+              color: "white",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.18)",
+              transition: "all 0.2s ease",
+            }}
+          >
+            <RotateCcw style={{ width: "9px", height: "9px" }} /> Reset
           </button>
         </div>
 
