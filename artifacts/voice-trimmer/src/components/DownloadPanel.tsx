@@ -156,7 +156,7 @@ export default function DownloadPanel({ files }: DownloadPanelProps) {
       setActiveIndex(globalIndex);
       handleDownload(file);
       i++;
-      setTimeout(clickNext, 2000);
+      setTimeout(clickNext, 1000);
     };
 
     clickNext();
