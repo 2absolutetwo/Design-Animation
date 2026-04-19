@@ -65,7 +65,7 @@ function FolderCard({
           <rect x="6" y="34" width="98" height="22" rx="9" ry="9" fill="rgba(255,255,255,0.30)" />
         </svg>
         <div style={{
-          position: "absolute", top: "6%", right: "-18%",
+          position: "absolute", top: "6%", right: "-8%",
           fontSize: "clamp(6px, 0.8vw, 9px)", fontWeight: "800", fontFamily: "monospace",
           color: c.num, letterSpacing: "0.3px",
           textShadow: "0 1px 0 rgba(255,255,255,0.6)", pointerEvents: "none",
