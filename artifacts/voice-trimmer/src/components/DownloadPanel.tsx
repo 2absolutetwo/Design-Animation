@@ -65,30 +65,31 @@ function FolderCard({
           <rect x="6" y="34" width="98" height="22" rx="9" ry="9" fill="rgba(255,255,255,0.30)" />
         </svg>
         <div style={{
-          position: "absolute", top: "4%", left: "14%",
-          fontSize: "clamp(8px, 1.4vw, 11px)", fontWeight: "800", fontFamily: "monospace",
-          color: c.num, letterSpacing: "0.5px",
+          position: "absolute", top: "4%", left: "12%",
+          fontSize: "clamp(6px, 0.8vw, 9px)", fontWeight: "800", fontFamily: "monospace",
+          color: c.num, letterSpacing: "0.3px",
           textShadow: "0 1px 0 rgba(255,255,255,0.6)", pointerEvents: "none",
         }}>
           {num}
         </div>
         <div style={{
-          position: "absolute", bottom: "6%", left: 0, right: 0,
+          position: "absolute", bottom: "5%", left: 0, right: 0,
           display: "flex", flexDirection: "column", alignItems: "center",
-          gap: "4px", pointerEvents: "none", padding: "0 6px",
+          gap: "2px", pointerEvents: "none", padding: "0 3px",
         }}>
           <span style={{
-            fontSize: "clamp(8px, 1.3vw, 10px)", fontWeight: "600", color: c.text,
-            textAlign: "center", lineHeight: 1.2, wordBreak: "break-all",
+            fontSize: "clamp(6px, 0.75vw, 8px)", fontWeight: "600", color: c.text,
+            textAlign: "center", lineHeight: 1.1, wordBreak: "break-all",
+            maxWidth: "100%", overflow: "hidden",
           }}>
             {shortName}
           </span>
           <span style={{
-            fontSize: "clamp(8px, 1.3vw, 10px)", fontWeight: "800", color: c.accent,
-            display: "flex", alignItems: "center", gap: "3px",
+            fontSize: "clamp(6px, 0.7vw, 8px)", fontWeight: "800", color: c.accent,
+            display: "flex", alignItems: "center", gap: "2px",
           }}>
-            <Download style={{ width: "10px", height: "10px" }} />
-            {isDone ? "Downloaded" : "Download"}
+            <Download style={{ width: "8px", height: "8px" }} />
+            {isDone ? "Done" : "DL"}
           </span>
         </div>
       </div>
@@ -141,8 +142,8 @@ export default function DownloadPanel({ files }: DownloadPanelProps) {
           </div>
         ) : <div className="w-28" />}
       </div>
-      <div className="p-5" style={{ background: "hsl(220,20%,98%)" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "14px" }}>
+      <div className="p-3" style={{ background: "hsl(220,20%,98%)" }}>
+        <div className="grid gap-1.5" style={{ gridTemplateColumns: "repeat(10, minmax(0, 1fr))" }}>
           {trimmedFiles.map((file, index) => (
             <FolderCard
               key={file.id} file={file} index={index}
